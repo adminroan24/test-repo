@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { Plus } from "lucide-react";
 import TaskTimer from './TaskTimer';
+import NewTaskDialog from './NewTaskDialog';
 
 interface Task {
   id: number;
@@ -21,6 +24,10 @@ interface Column {
 }
 
 export default function KanbanBoard({ projectId }: { projectId?: number }) {
+  const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
+  const [newTaskStatus, setNewTaskStatus] = useState('');
+
+  
   const [columns, setColumns] = useState<Column[]>([
     { id: 'todo', title: 'To Do', tasks: [] },
     { id: 'in_progress', title: 'In Progress', tasks: [] },
@@ -47,6 +54,45 @@ export default function KanbanBoard({ projectId }: { projectId?: number }) {
       setColumns(newColumns);
     } catch (error) {
       console.error('Error fetching tasks:', error);
+    }
+  };
+
+  const openNewTaskDialog = (status: string) => {
+    setNewTaskStatus(status);
+    setShowNewTaskDialog(true);
+  };
+
+  const handleNewTask = async (taskData: any) => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/tasks/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...taskData,
+          status: newTaskStatus,
+          project_id: projectId || 0
+        }),
+      });
+
+      if (response.ok) {
+        const newTask = await response.json();
+        // Update local state
+        const newColumns = columns.map(col => {
+          if (col.id === newTaskStatus) {
+            return {
+              ...col,
+              tasks: [...col.tasks, newTask],
+            };
+          }
+          return col;
+        });
+        setColumns(newColumns);
+        setShowNewTaskDialog(false);
+      }
+    } catch (error) {
+      console.error('Error creating task:', error);
     }
   };
 
@@ -110,11 +156,29 @@ export default function KanbanBoard({ projectId }: { projectId?: number }) {
   return (
     <div className="p-4">
       <h2 className="text-xl font-bold mb-4">Kanban Board</h2>
+      <NewTaskDialog
+        isOpen={showNewTaskDialog}
+        onClose={() => setShowNewTaskDialog(false)}
+        onSubmit={handleNewTask}
+        status={newTaskStatus}
+        projectId={projectId}
+      />
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 sm:px-6 lg:px-8">
           {columns.map((column) => (
             <div key={column.id} className="bg-gray-100 p-4 rounded-lg min-w-[280px] md:min-w-0">
-              <h3 className="font-semibold mb-4">{column.title}</h3>
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold">{column.title}</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => openNewTaskDialog(column.id)}
+                  className="h-8 px-2"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Task
+                </Button>
+              </div>
               <Droppable droppableId={column.id}>
                 {(provided) => (
                   <div
