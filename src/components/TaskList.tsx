@@ -35,9 +35,9 @@ export default function TaskList({ projectId }: { projectId?: number }) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'todo':
-        return 'bg-gray-500';
-      case 'in_progress':
         return 'bg-blue-500';
+      case 'in_progress':
+        return 'bg-yellow-500';
       case 'done':
         return 'bg-green-500';
       default:
@@ -46,38 +46,36 @@ export default function TaskList({ projectId }: { projectId?: number }) {
   };
 
   return (
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Tasks</h2>
-      <div className="grid grid-cols-1 gap-4">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Tasks</h2>
+      <div className="grid grid-cols-1 gap-4 sm:gap-6">
         {tasks.map((task) => (
-          <Card key={task.id}>
-            <CardHeader>
-              <div className="flex justify-between items-center">
-                <CardTitle className="text-lg">{task.title}</CardTitle>
-                <Badge variant="secondary" className={getStatusColor(task.status)}>
+          <Card key={task.id} className="hover:shadow-lg transition-shadow">
+            <CardHeader className="space-y-2">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <CardTitle className="text-lg sm:text-xl">{task.title}</CardTitle>
+                <Badge variant="secondary" className={`${getStatusColor(task.status)} text-white px-3 py-1`}>
                   {task.status}
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">{task.description}</p>
-              <div className="mt-4">
-                <div className="flex justify-between text-sm">
+            <CardContent className="space-y-4">
+              <p className="text-gray-600 text-sm sm:text-base">{task.description}</p>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm sm:text-base font-medium">
                   <span>Progress</span>
                   <span>{task.progress}%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2.5">
+                <div className="w-full bg-gray-200 rounded-full h-2.5 sm:h-3">
                   <div
-                    className="bg-blue-600 h-2.5 rounded-full"
+                    className="bg-blue-600 h-2.5 sm:h-3 rounded-full transition-all"
                     style={{ width: `${task.progress}%` }}
                   ></div>
                 </div>
               </div>
-              <div className="mt-2 text-sm text-gray-600">
-                Estimated Hours: {task.estimated_hours}
-              </div>
-              <div className="mt-1 text-sm text-gray-600">
-                Priority: {task.priority}
+              <div className="flex flex-col sm:flex-row justify-between gap-2 text-sm sm:text-base text-gray-600">
+                <div>Estimated Hours: {task.estimated_hours}</div>
+                <div>Priority: {task.priority}</div>
               </div>
             </CardContent>
           </Card>

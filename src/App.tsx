@@ -8,9 +8,9 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<number | undefined>(undefined);
 
   return (
-    <div className="container mx-auto">
-      <header className="py-6">
-        <h1 className="text-3xl font-bold text-center">Task Manager Pro</h1>
+    <div className="container mx-auto max-w-7xl">
+      <header className="py-4 sm:py-6 px-4 sm:px-6 lg:px-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-center">Task Manager Pro</h1>
       </header>
       <main>
         <ProjectList onProjectSelect={setSelectedProjectId} />

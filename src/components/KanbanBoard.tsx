@@ -111,9 +111,9 @@ export default function KanbanBoard({ projectId }: { projectId?: number }) {
     <div className="p-4">
       <h2 className="text-xl font-bold mb-4">Kanban Board</h2>
       <DragDropContext onDragEnd={onDragEnd}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 sm:px-6 lg:px-8">
           {columns.map((column) => (
-            <div key={column.id} className="bg-gray-100 p-4 rounded-lg">
+            <div key={column.id} className="bg-gray-100 p-4 rounded-lg min-w-[280px] md:min-w-0">
               <h3 className="font-semibold mb-4">{column.title}</h3>
               <Droppable droppableId={column.id}>
                 {(provided) => (
@@ -142,7 +142,13 @@ export default function KanbanBoard({ projectId }: { projectId?: number }) {
                               <CardContent>
                                 <p className="text-gray-600">{task.description}</p>
                                 <div className="mt-2">
-                                  <Badge variant="secondary">
+                                  <Badge 
+                                    variant="secondary" 
+                                    className={`${task.status === 'todo' ? 'bg-blue-500' : 
+                                      task.status === 'in_progress' ? 'bg-yellow-500' : 
+                                      task.status === 'done' ? 'bg-green-500' : 
+                                      'bg-gray-500'}`}
+                                  >
                                     Priority: {task.priority}
                                   </Badge>
                                 </div>
